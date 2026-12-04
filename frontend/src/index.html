@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="OpsDesk IT Incident Management Platform">
+    <title>OpsDesk | IT Incident Management</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/script.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">O</div>
+                <div>
+                    <h1>OpsDesk</h1>
+                    <p>IT SUPPORT PLATFORM</p>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <a href="#dashboard" class="nav-link active">Dashboard</a>
+                <a href="#incidents" class="nav-link">All Incidents</a>
+                <a href="#create-incident" class="nav-link">Create Incident</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="connection-indicator" id="connection-indicator"></span>
+                <span id="connection-text">Checking API connection...</span>
+            </div>
+        </aside>
+
+        <main class="main-content" id="dashboard">
+
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">IT SERVICE MANAGEMENT</p>
+                    <h2>Incident Dashboard</h2>
+                </div>
+                <button class="button button-secondary" id="refresh-button" type="button">
+                    Refresh Data
+                </button>
+            </header>
+
+            <section class="stats-grid" aria-label="Incident statistics">
+                <article class="stat-card">
+                    <p>Total Incidents</p>
+                    <h3 id="total-count">--</h3>
+                </article>
+                <article class="stat-card">
+                    <p>Open</p>
+                    <h3 id="open-count">--</h3>
+                </article>
+                <article class="stat-card">
+                    <p>In Progress</p>
+                    <h3 id="progress-count">--</h3>
+                </article>
+                <article class="stat-card">
+                    <p>Resolved</p>
+                    <h3 id="resolved-count">--</h3>
+                </article>
+            </section>
+
+            <section class="panel" id="create-incident">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">NEW REQUEST</p>
+                        <h3>Create an Incident</h3>
+                    </div>
+                </div>
+
+                <form id="incident-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="title">Incident title</label>
+                            <input
+                                id="title"
+                                name="title"
+                                type="text"
+                                placeholder="e.g. Laptop cannot connect to Wi-Fi"
+                                maxlength="150"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <select id="category" name="category" required>
+                                <option value="">Select category</option>
+                                <option value="Network">Network</option>
+                                <option value="Hardware">Hardware</option>
+                                <option value="Software">Software</option>
+                                <option value="Server">Server</option>
+                                <option value="Login">Login</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="priority">Priority</label>
+                            <select id="priority" name="priority" required>
+                                <option value="">Select priority</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                                <option value="Critical">Critical</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="description">Description</label>
+                            <textarea
+                                id="description"
+                                name="description"
+                                rows="4"
+                                maxlength="2000"
+                                placeholder="Describe the IT issue..."
+                                required
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="button button-primary" id="submit-button" type="submit">
+                            Submit Incident
+                        </button>
+                        <span id="form-message" class="message" role="status"></span>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel" id="incidents">
+                <div class="section-heading incidents-heading">
+                    <div>
+                        <p class="eyebrow">SERVICE REQUESTS</p>
+                        <h3>Incident Management</h3>
+                    </div>
+                    <span id="incident-total-label" class="muted-text">0 incidents</span>
+                </div>
+
+                <div class="filters">
+                    <input
+                        id="search-input"
+                        type="search"
+                        placeholder="Search incidents..."
+                        aria-label="Search incidents"
+                    >
+
+                    <select id="status-filter" aria-label="Filter by status">
+                        <option value="">All statuses</option>
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                    </select>
+
+                    <select id="priority-filter" aria-label="Filter by priority">
+                        <option value="">All priorities</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Incident</th>
+                                <th>Category</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="incident-table-body">
+                            <tr>
+                                <td colspan="6" class="empty-state">Loading incidents...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p id="table-message" class="message" role="status"></p>
+            </section>
+
+        </main>
+    </div>
+
+    <dialog id="incident-dialog" class="incident-dialog">
+        <div class="dialog-header">
+            <h3>Incident Details</h3>
+            <button type="button" class="close-button" id="close-dialog" aria-label="Close">
+                &times;
+            </button>
+        </div>
+
+        <div id="incident-details" class="incident-details"></div>
+
+        <form id="status-form" class="status-form">
+            <label for="detail-status">Update status</label>
+            <select id="detail-status">
+                <option value="Open">Open</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+            </select>
+            <button class="button button-primary" type="submit">Save Status</button>
+        </form>
+        <p id="detail-message" class="message" role="status"></p>
+    </dialog>
+
+</body>
+</html>

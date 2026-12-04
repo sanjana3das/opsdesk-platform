@@ -1,0 +1,15 @@
+FROM nginx:1.28-alpine
+
+# Copy frontend application
+COPY src/ /usr/share/nginx/html/
+
+# Copy NGINX configuration
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# Set directory permissions to 755
+# Set file permissions to 644
+RUN find /usr/share/nginx/html -type d -exec chmod 755 {} \; \
+    && find /usr/share/nginx/html -type f -exec chmod 644 {} \; \
+    && chmod 644 /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
